@@ -7,7 +7,7 @@ import os
 # one-minute collapse (5:00 -> 5:01) makes the failure instant, and the
 # watch applauding the snooze-slap as a workout lands the last word.
 LINE = (
-    "My New Year's resolution was waking at 5 a.m.; by 5:01 I'd hit "
+    "My New Year's resolution was to wake at 5 a.m.; by 5:01 I'd hit "
     "snooze so hard my watch congratulated me on the exercise."
 )
 
@@ -20,8 +20,12 @@ def main() -> None:
         raise ValueError("entry line is empty")
     if len(line) > MAX_CHARS:
         raise ValueError(f"entry line is {len(line)} chars, limit is {MAX_CHARS}")
-    if "\n" in line:
+    if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line")
+    if any(ord(ch) < 32 for ch in line):
+        raise ValueError("entry must not contain control characters")
+    if "  " in line:
+        raise ValueError("entry must not contain double spaces")
 
     output = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
     directory = os.path.dirname(os.path.abspath(output))
